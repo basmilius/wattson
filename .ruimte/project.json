@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "name": "Wattson",
+  "color": "#00a63e",
+  "icon": {"kind":"lucide","value":"plug"},
+  "views": []
+}

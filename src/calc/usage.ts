@@ -1,66 +1,73 @@
-import type { MonthUsage } from '../data/household';
-import type { Usage } from './types';
+import { MONTH_SHARES, SELF_USE, type MonthShare } from '../data/profile';
+import type { MonthUsage, Usage } from './types';
 
 type Metric = 'normal' | 'low' | 'feedIn' | 'gas';
 
-const DECEMBER_DAYS = 31;
-const JANUARY_DAYS = 31;
-const FEBRUARY_DAYS = 28;
+const sumOf = <T>(entries: readonly T[], valueOf: (entry: T) => number): number => entries.reduce((total, entry) => total + valueOf(entry), 0);
 
-const perDay = (month: MonthUsage, metric: Metric): number => month[metric] / month.days;
+const part = (value: number, total: number): number => (total === 0 ? 0 : value / total);
 
-function monthNamed(months: readonly MonthUsage[], name: string): MonthUsage {
-    const month = months.find((entry) => entry.month === name);
+/** What the panels yield on top of what they deliver, in kWh a year. */
+const selfUsed = (feedIn: number): number => (feedIn * SELF_USE) / (1 - SELF_USE);
 
-    if (month === undefined) {
-        throw new Error(`No measurements for ${name}.`);
-    }
+/** What a month takes from the grid: its share of all power used, less what the panels cover. */
+const boughtIn = (share: MonthShare, consumed: number, covered: number): number => Math.max(0, consumed * share.power - covered * share.solar);
 
-    return month;
+/** Spreads the totals of a year over the months of an average household. */
+export function standardYear(usage: Usage): readonly MonthUsage[] {
+    const bought = usage.normal + usage.low;
+    const covered = selfUsed(usage.feedIn);
+    const spread = MONTH_SHARES.map((share) => boughtIn(share, bought + covered, covered));
+    const total = sumOf(spread, (value) => value);
+
+    return MONTH_SHARES.map(({ month, days, gas, solar }, index): MonthUsage => {
+        const share = part(spread[index]!, total);
+
+        return { month, days, normal: usage.normal * share, low: usage.low * share, feedIn: usage.feedIn * solar, gas: usage.gas * gas };
+    });
 }
 
 /**
- * Completes the measurements to twelve whole months. The rest of December runs on at its own daily average, January
- * and the start of February at the average of the December and February days.
+ * Completes measurements to twelve whole months. The days without one follow an average household of the same size: its
+ * yearly usage is what makes the measured days add up.
  */
 export function wholeYear(measured: readonly MonthUsage[]): readonly MonthUsage[] {
-    const december = monthNamed(measured, 'dec');
-    const february = monthNamed(measured, 'feb');
-    const winterDay = (metric: Metric): number => (perDay(december, metric) + perDay(february, metric)) / 2;
+    const known = new Map(measured.map((month) => [month.month, month]));
+    const coverage = (metric: 'power' | 'gas' | 'solar'): number =>
+        sumOf(MONTH_SHARES, (share) => share[metric] * ((known.get(share.month)?.days ?? 0) / share.days));
 
-    const january: MonthUsage = {
-        month: 'jan',
-        days: JANUARY_DAYS,
-        normal: winterDay('normal') * JANUARY_DAYS,
-        low: winterDay('low') * JANUARY_DAYS,
-        feedIn: winterDay('feedIn') * JANUARY_DAYS,
-        gas: winterDay('gas') * JANUARY_DAYS
-    };
+    const sum = (metric: Metric): number => sumOf(measured, (month) => month[metric]);
+    const normal = sum('normal');
+    const low = sum('low');
+    const yearlyFeedIn = part(sum('feedIn'), coverage('solar'));
+    const yearlyGas = part(sum('gas'), coverage('gas'));
+    const covered = selfUsed(yearlyFeedIn);
+    const consumed = part(normal + low + covered * coverage('solar'), coverage('power'));
+    const normalShare = part(normal, normal + low);
 
-    const completed = measured.map((month): MonthUsage => {
-        if (month !== december && month !== february) {
+    return MONTH_SHARES.map((share): MonthUsage => {
+        const month = known.get(share.month);
+        const missing = 1 - (month?.days ?? 0) / share.days;
+
+        if (month !== undefined && missing <= 0) {
             return month;
         }
 
-        const days = month === december ? DECEMBER_DAYS : FEBRUARY_DAYS;
-        const missing = days - month.days;
-        const rate = (metric: Metric): number => (month === december ? perDay(month, metric) : winterDay(metric));
+        const bought = boughtIn(share, consumed, covered) * missing;
 
         return {
-            month: month.month,
-            days,
-            normal: month.normal + rate('normal') * missing,
-            low: month.low + rate('low') * missing,
-            feedIn: month.feedIn + rate('feedIn') * missing,
-            gas: month.gas + rate('gas') * missing
+            month: share.month,
+            days: share.days,
+            normal: (month?.normal ?? 0) + bought * normalShare,
+            low: (month?.low ?? 0) + bought * (1 - normalShare),
+            feedIn: (month?.feedIn ?? 0) + yearlyFeedIn * share.solar * missing,
+            gas: (month?.gas ?? 0) + yearlyGas * share.gas * missing
         };
     });
-
-    return [january, ...completed];
 }
 
 export function totalUsage(months: readonly MonthUsage[]): Usage {
-    const sum = (metric: Metric): number => Math.round(months.reduce((total, month) => total + month[metric], 0));
+    const sum = (metric: Metric): number => Math.round(sumOf(months, (month) => month[metric]));
 
     return { normal: sum('normal'), low: sum('low'), feedIn: sum('feedIn'), gas: sum('gas') };
 }

@@ -1,5 +1,4 @@
-import type { MonthUsage } from '../data/household';
-import type { Usage } from './types';
+import type { MonthUsage, Usage } from './types';
 
 export interface BatteryType {
     /** Of what goes in, this much comes out again. */
@@ -16,7 +15,7 @@ export interface BatteryType {
 export const HOME_BATTERY: BatteryType = { efficiency: 0.9, reach: 1, chargePerDay: Infinity };
 
 /**
- * On a normal group it may deliver 800 watts. In a week of December 2026, 93% of what this household bought stayed under
+ * On a normal group it may deliver 800 watts. In a week of December 2026, 93% of what one household bought stayed under
  * that. It charges at the same power, for about six hours of good sun. The efficiency lies between the 83% and 89% of
  * the tests.
  */

@@ -1,4 +1,4 @@
-import type { Contract, Market, Source } from '../calc/types';
+import type { Contract, Market, Source } from './types';
 
 const OFFER: Source = { kind: 'personal', label: 'Verlengaanbod in Mijn Coolblue', checkedAt: '2026-12-22' };
 
@@ -82,21 +82,6 @@ export const COOLBLUE_CONTRACTS: readonly Contract[] = [
         source: OFFER
     }
 ];
-
-/** The contract that runs until February 17th, 2027, from its PDF. The feed-in rates are those from January 1st, 2027. */
-export const CURRENT_CONTRACT: Contract = {
-    id: 'coolblue-current',
-    supplier: 'Coolblue Energie',
-    name: '1 jaar Zeker (huidig)',
-    kind: 'fixed',
-    months: 12,
-    power: { kind: 'fixed', normal: 0.134552, low: 0.118338 },
-    gas: { kind: 'fixed', rate: 0.501182 },
-    feedIn: { kind: 'fixed', compensation: 0.07, cost: 0.064977 },
-    standing: { power: 9.489909, gas: 8.489965 },
-    bonus: 0,
-    source: { kind: 'personal', label: 'Contract 2026', checkedAt: '2026-12-22' }
-};
 
 /** The taxes, Liander's costs and the price forecast Coolblue calculated its offer with. */
 export const COOLBLUE_MARKET: Market = {

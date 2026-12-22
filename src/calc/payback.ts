@@ -1,7 +1,6 @@
-import type { MonthUsage } from '../data/household';
 import { withBattery, type BatteryType } from './battery';
 import { yearlyCost } from './cost';
-import type { Contract, Market, Usage } from './types';
+import type { Contract, Market, MonthUsage, Usage } from './types';
 
 /** What a battery loses of its capacity each year. An assumption: about 80% is left after ten years. */
 const WEAR = 0.02;

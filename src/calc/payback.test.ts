@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { MEASURED } from '../data/household';
-import { CONTRACTS, COSTS_2027, DEFAULT_PRICES } from '../data/market';
+import { CONTRACTS, marketOf } from '../data/market';
 import { PLUG_BATTERY } from './battery';
 import { batteryBalance, batterySaving, paybackYears, type BatteryCase } from './payback';
-import { totalUsage, wholeYear } from './usage';
+import type { Usage } from './types';
+import { standardYear } from './usage';
 
-const months = wholeYear(MEASURED);
+const USAGE: Usage = { normal: 1500, low: 1800, feedIn: 3500, gas: 700 };
 
 const caseOf = (id: string, shiftGain = 0): BatteryCase => ({
     contract: CONTRACTS.find((entry) => entry.id === id)!,
-    usage: totalUsage(months),
-    months,
-    market: { ...COSTS_2027, ...DEFAULT_PRICES, shiftGain },
+    usage: USAGE,
+    months: standardYear(USAGE),
+    market: { ...marketOf('liander'), shiftGain },
     growth: 0
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { COOLBLUE_CONTRACTS, COOLBLUE_MARKET } from '../data/coolblue';
+import { COOLBLUE_CONTRACTS, COOLBLUE_MARKET } from './coolblue.fixture';
 import { netMeteringLoss, yearlyCost } from './cost';
 import type { Usage } from './types';
 

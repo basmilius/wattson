@@ -1,13 +1,8 @@
-import { Button, Field, Icon, Segmented, Slider } from '@adecore/ui';
+import { Button, Icon, Slider } from '@adecore/ui';
 import { BatteryCharging, House, Plug, RotateCcw, TrendingUp } from 'lucide-react';
-import { useScenario, type Profile } from '../state/scenario';
+import { useScenario } from '../state/scenario';
 import { SettingsCard } from './SettingsCard';
 import { ViewCard } from './ViewCard';
-
-const PROFILES: readonly { id: Profile; label: string }[] = [
-    { id: 'measured', label: 'Jouw meting' },
-    { id: 'coolblue', label: 'Schatting Coolblue' }
-];
 
 const CENTS = 100;
 
@@ -15,34 +10,48 @@ const BATTERY_HINT = 'Aan telt de batterij mee in alle contractbedragen, zonder 
 
 export function Controls() {
     const scenario = useScenario();
+    const { household, usage } = scenario;
 
     return (
         <div className="flex flex-col gap-4">
             <ViewCard />
 
             <SettingsCard id="usage" title="Verbruik per jaar" icon={House}>
-                <Field group label="Uitgangspunt" hint="Jouw meting loopt van 18 februari tot en met 20 december. De ontbrekende winterweken zijn geschat.">
-                    <Segmented label="Uitgangspunt" size="sm" options={PROFILES} value={scenario.profile} onValueChange={scenario.pickProfile} />
-                </Field>
+                <p className="text-xs text-text-muted">
+                    {household.months === null
+                        ? 'Je vindt deze totalen op je jaarnota. Per maand invullen kan bij Jouw gegevens.'
+                        : 'Komt uit je maandcijfers. Schuif om te zien wat meer of minder verbruik doet.'}
+                </p>
                 <Slider
                     label="Stroom van het net"
                     unit=" kWh"
                     min={0}
-                    max={8000}
+                    max={12000}
                     step={50}
-                    value={scenario.bought}
-                    onValueChange={(bought) => scenario.change({ bought })}
+                    value={usage.bought}
+                    onValueChange={(bought) => scenario.changeUsage({ bought })}
+                />
+                <Slider
+                    label="Daarvan in de daluren"
+                    unit="%"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={Math.round(usage.lowShare * 100)}
+                    onValueChange={(share) => scenario.changeUsage({ lowShare: share / 100 })}
                 />
                 <Slider
                     label="Teruglevering"
                     unit=" kWh"
                     min={0}
-                    max={6000}
+                    max={12000}
                     step={50}
-                    value={scenario.feedIn}
-                    onValueChange={(feedIn) => scenario.change({ feedIn })}
+                    value={usage.feedIn}
+                    onValueChange={(feedIn) => scenario.changeUsage({ feedIn })}
                 />
-                <Slider label="Gas" unit=" m³" min={0} max={2000} step={10} value={scenario.gas} onValueChange={(gas) => scenario.change({ gas })} />
+                {household.hasGas && (
+                    <Slider label="Gas" unit=" m³" min={0} max={4000} step={10} value={usage.gas} onValueChange={(gas) => scenario.changeUsage({ gas })} />
+                )}
             </SettingsCard>
 
             <SettingsCard id="prices" title="Beursprijzen" icon={TrendingUp}>
@@ -159,7 +168,7 @@ export function Controls() {
 
             <Button variant="secondary" onClick={scenario.reset}>
                 <Icon icon={RotateCcw} size={14} />
-                Alles terugzetten
+                Instellingen terugzetten
             </Button>
         </div>
     );

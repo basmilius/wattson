@@ -1,5 +1,5 @@
+import type { MonthUsage } from '../calc/types';
 import { formatNumber } from '@adecore/ui/format';
-import type { MonthUsage } from '../data/household';
 import { euros } from '../format';
 
 export interface TooltipRow {

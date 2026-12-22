@@ -66,6 +66,18 @@ export interface Usage {
     readonly shifted?: number;
 }
 
+export interface MonthUsage {
+    readonly month: string;
+
+    /** How many days the amounts cover. */
+    readonly days: number;
+
+    readonly normal: number;
+    readonly low: number;
+    readonly feedIn: number;
+    readonly gas: number;
+}
+
 /** `term` spreads the bonus over the contract, `first` counts all of it in the first year. */
 export type BonusBasis = 'term' | 'first' | 'none';
 

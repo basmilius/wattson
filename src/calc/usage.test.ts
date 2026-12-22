@@ -1,37 +1,64 @@
 import { describe, expect, test } from 'bun:test';
-import { MEASURED } from '../data/household';
 import { withBattery } from './battery';
-import { totalUsage, wholeYear } from './usage';
+import type { Usage } from './types';
+import { standardYear, totalUsage, wholeYear } from './usage';
 
-describe('the measurements', () => {
-    test('add up to the totals in Mijn Coolblue', () => {
-        expect(totalUsage(MEASURED)).toEqual({ normal: 1307, low: 1684, feedIn: 3402, gas: 263 });
-    });
+const USAGE: Usage = { normal: 1500, low: 1800, feedIn: 3500, gas: 700 };
+const YEAR = standardYear(USAGE);
 
-    test('fill the missing winter weeks without touching a whole month', () => {
-        const year = wholeYear(MEASURED);
+const pick = (...names: string[]) => YEAR.filter((month) => names.includes(month.month));
+
+describe('standardYear', () => {
+    test.each([
+        ['with panels', USAGE],
+        ['without panels', { ...USAGE, feedIn: 0 }],
+        ['with far more solar than usage', { ...USAGE, feedIn: 12_000 }],
+        ['without any usage', { normal: 0, low: 0, feedIn: 0, gas: 0 }]
+    ])('adds up to the totals %s', (_, usage) => {
+        const year = standardYear(usage);
 
         expect(year.reduce((days, month) => days + month.days, 0)).toBe(365);
-        expect(year.find((month) => month.month === 'jun')).toEqual(MEASURED.find((month) => month.month === 'jun'));
-        expect(totalUsage(year).normal).toBeGreaterThan(1307);
+        expect(totalUsage(year)).toEqual(usage);
+    });
+
+    test('buys less in summer with panels than without', () => {
+        const bought = (year: typeof YEAR): number => year[5]!.normal + year[5]!.low;
+
+        expect(bought(YEAR)).toBeLessThan(bought(standardYear({ ...USAGE, feedIn: 0 })));
+    });
+});
+
+describe('wholeYear', () => {
+    test('keeps a fully measured month and adds the days that are missing', () => {
+        const half = { month: 'dec', days: 20, normal: 185, low: 187, feedIn: 7, gas: 17 };
+        const year = wholeYear([...pick('jun'), half]);
+
+        expect(year.find((month) => month.month === 'jun')).toEqual(pick('jun')[0]!);
+        expect(year.at(-1)!.days).toBe(31);
+        expect(year.at(-1)!.normal).toBeGreaterThan(half.normal);
+    });
+
+    test.each([[['jun', 'jul', 'aug']], [['jan', 'feb']], [['apr', 'okt']]])('finds the year back from only %p', (names) => {
+        const { normal, low, feedIn, gas } = totalUsage(wholeYear(pick(...names)));
+
+        expect(Math.abs(normal + low - 3300)).toBeLessThan(35);
+        expect(Math.abs(feedIn - 3500)).toBeLessThan(35);
+        expect(Math.abs(gas - 700)).toBeLessThan(7);
     });
 });
 
 describe('withBattery', () => {
-    const year = wholeYear(MEASURED);
-    const usage = totalUsage(year);
-
     test('never stores more than the household buys or delivers', () => {
-        const stored = withBattery(usage, year, 1000);
+        const stored = withBattery(USAGE, YEAR, 1000);
 
         expect(stored.normal + stored.low).toBeGreaterThan(0);
         expect(stored.feedIn).toBeGreaterThan(0);
     });
 
     test('loses energy on the way through', () => {
-        const stored = withBattery(usage, year, 5);
-        const lessDelivered = usage.feedIn - stored.feedIn;
-        const lessBought = usage.normal + usage.low - stored.normal - stored.low;
+        const stored = withBattery(USAGE, YEAR, 5);
+        const lessDelivered = USAGE.feedIn - stored.feedIn;
+        const lessBought = USAGE.normal + USAGE.low - stored.normal - stored.low;
 
         expect(lessBought).toBeGreaterThan(0);
         expect(lessBought).toBeLessThan(lessDelivered);

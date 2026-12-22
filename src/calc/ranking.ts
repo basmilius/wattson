@@ -1,6 +1,5 @@
-import type { MonthUsage } from '../data/household';
 import { yearlyCost, type CostBreakdown } from './cost';
-import type { BonusBasis, Contract, Market, Usage } from './types';
+import type { BonusBasis, Contract, Market, MonthUsage, Usage } from './types';
 
 export interface Ranked {
     readonly contract: Contract;

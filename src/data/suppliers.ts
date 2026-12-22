@@ -1,5 +1,6 @@
 interface Brand {
-    readonly logo: string;
+    /** Null for a supplier the visitor typed in. */
+    readonly logo: string | null;
 
     /** Close to the brand color, but light or dark enough to read as a bar in both themes. */
     readonly color: string;
@@ -47,12 +48,8 @@ const BRANDS: Readonly<Record<string, Brand>> = {
     Zonneplan: { logo: logoOf('zonneplan.svg'), color: '#22b95c' }
 };
 
-export function brandOf(supplier: string): Brand {
-    const brand = BRANDS[supplier];
+const UNKNOWN: Brand = { logo: null, color: '#7a8594' };
 
-    if (brand === undefined) {
-        throw new Error(`No brand for ${supplier}.`);
-    }
+export const SUPPLIERS: readonly string[] = Object.keys(BRANDS);
 
-    return brand;
-}
+export const brandOf = (supplier: string): Brand => (Object.hasOwn(BRANDS, supplier) ? BRANDS[supplier]! : UNKNOWN);

@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { MEASURED } from '../data/household';
-import { CONTRACTS, COSTS_2027, DEFAULT_PRICES } from '../data/market';
+import { CONTRACTS, marketOf } from '../data/market';
 import { withBattery } from './battery';
 import { costAtPrice, monthlyCost, monthlyUsage } from './monthly';
 import { breakEvenPrice, rankContracts } from './ranking';
-import { totalUsage, wholeYear } from './usage';
+import type { Usage } from './types';
+import { standardYear } from './usage';
 
-const YEAR = wholeYear(MEASURED);
-const USAGE = totalUsage(YEAR);
-const MARKET = { ...COSTS_2027, ...DEFAULT_PRICES };
+const USAGE: Usage = { normal: 1500, low: 1800, feedIn: 3500, gas: 700 };
+const YEAR = standardYear(USAGE);
+const MARKET = marketOf('liander');
 
 const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 

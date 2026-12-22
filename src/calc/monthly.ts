@@ -1,9 +1,8 @@
-import type { MonthUsage } from '../data/household';
 import { withBattery, type BatteryType } from './battery';
 import { gasPrice, yearlyCost } from './cost';
 import type { Ranked } from './ranking';
 import { gasPart, type Energy } from './split';
-import type { Contract, Market, Usage } from './types';
+import type { Contract, Market, MonthUsage, Usage } from './types';
 
 const NOTHING: Usage = { normal: 0, low: 0, feedIn: 0, gas: 0 };
 

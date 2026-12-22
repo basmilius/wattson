@@ -47,7 +47,7 @@ export function CostChart({ ranked, usage, market, period, selected, onSelect }:
 
     return (
         <Card.Root>
-            <Card.Header title="De tien goedkoopste, naast Coolblue" icon={ChartBar}>
+            <Card.Header title={own.length > 0 ? 'De tien goedkoopste en jouw aanbod' : 'De tien goedkoopste'} icon={ChartBar}>
                 {PERIOD_LABELS[period]}
             </Card.Header>
             <Card.Body>

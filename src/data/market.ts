@@ -1,34 +1,34 @@
 import type { Contract, FeedIn, Market } from '../calc/types';
 import { COMPARED, COMPARED_CHECKED_AT, type ComparedSupplier } from './compared';
-import { COOLBLUE_CONTRACTS, COOLBLUE_MARKET } from './coolblue';
 import { DYNAMIC, type DynamicSupplier } from './dynamic';
+import { GRID_COSTS, type Operator } from './grid';
 
-/**
- * Taxes of the Belastingplan 2027 and the 2027 tariffs of Liander for a connection up to 3x25A and gas up to 4,000 m³,
- * all including VAT.
- */
-export const COSTS_2027: Omit<Market, 'spotPower' | 'spotFeedIn' | 'spotGas'> = {
+type Prices = Pick<Market, 'spotPower' | 'spotFeedIn' | 'spotGas'>;
+
+/** The Belastingplan 2027, including VAT. */
+const TAXES_2027 = {
     powerTax: 0.1065,
     gasTax: 0.7457,
-    taxCredit: 628.69,
-    gridPower: 582.45,
-    gridGas: 296.35
+    taxCredit: 628.69
 };
 
 /**
- * Power follows the forecast in Coolblue's own offer. Gas is Coolblue's one year rate less a common markup of 8 cents:
- * what the market expects now, where the average of 2026 was lower.
+ * Power follows the forecast a supplier put in its offers of December 2026. Gas is a common one year rate less a markup
+ * of 8 cents: what the market expects now, where the average of 2026 was lower.
  */
-export const DEFAULT_PRICES = {
-    spotPower: COOLBLUE_MARKET.spotPower,
-    spotFeedIn: COOLBLUE_MARKET.spotFeedIn,
-    spotGas: 0.93
-};
+export const DEFAULT_PRICES: Prices = { spotPower: 0.188639, spotFeedIn: 0.0598, spotGas: 0.93 };
+
+export function marketOf(operator: Operator, hasGas = true, prices: Prices = DEFAULT_PRICES): Market {
+    const { power, gas } = GRID_COSTS[operator];
+
+    return { ...TAXES_2027, ...prices, gridPower: power, gridGas: hasGas ? gas : 0 };
+}
 
 /** A rate checked before this day says little about an offer today. */
 const FRESH_SINCE = '2026-10-01';
 
-export const isStale = (contract: Contract): boolean => contract.source.checkedAt < FRESH_SINCE;
+/** A contract the visitor filled in is theirs, whatever its date. */
+export const isStale = ({ source }: Contract): boolean => source.kind !== 'personal' && source.checkedAt < FRESH_SINCE;
 
 const hostOf = (url: string): string => new URL(url).hostname.replace('www.', '');
 
@@ -49,8 +49,8 @@ function comparedContracts(entry: ComparedSupplier): readonly Contract[] {
             name: offerName(months),
             kind: months === null ? 'variable' : 'fixed',
             months,
-            power: { kind: 'fixed', normal: normal - COSTS_2027.powerTax, low: low - COSTS_2027.powerTax },
-            gas: { kind: 'fixed', rate: gas - COSTS_2027.gasTax },
+            power: { kind: 'fixed', normal: normal - TAXES_2027.powerTax, low: low - TAXES_2027.powerTax },
+            gas: { kind: 'fixed', rate: gas - TAXES_2027.gasTax },
             feedIn: feedInAt(net),
             cautiousFeedIn: lowestNet !== undefined && lowestNet < net ? feedInAt(lowestNet) : undefined,
             standing: { power: middle(entry.standingPower), gas: middle(entry.standingGas) },
@@ -101,4 +101,4 @@ function dynamicContract(entry: DynamicSupplier): Contract {
     };
 }
 
-export const CONTRACTS: readonly Contract[] = [...COOLBLUE_CONTRACTS, ...COMPARED.flatMap(comparedContracts), ...DYNAMIC.map(dynamicContract)];
+export const CONTRACTS: readonly Contract[] = [...COMPARED.flatMap(comparedContracts), ...DYNAMIC.map(dynamicContract)];

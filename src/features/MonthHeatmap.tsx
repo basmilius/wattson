@@ -5,8 +5,7 @@ import { useState } from 'react';
 import { firstPerSupplier, monthlyCost } from '../calc/monthly';
 import type { Ranked } from '../calc/ranking';
 import type { Energy } from '../calc/split';
-import type { Market } from '../calc/types';
-import type { MonthUsage } from '../data/household';
+import type { Market, MonthUsage } from '../calc/types';
 import { euros } from '../format';
 
 type Reading = 'amount' | 'extra';

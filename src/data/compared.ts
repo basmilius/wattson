@@ -43,6 +43,19 @@ const LOWEST_NET_INNOVA = 0.0027;
 
 export const COMPARED: readonly ComparedSupplier[] = [
     {
+        supplier: 'Coolblue Energie',
+        slug: 'coolblue',
+        url: 'https://www.energievergelijk.nl/energieleveranciers/coolblue-energie',
+        standingPower: [9.99, 10.99],
+        standingGas: [8.49, 8.99],
+        feedIn: { 12: [0.093, 0.005], 36: [0.078, 0.005] },
+        note: 'Het stroomtarief is een gemiddelde van normaal en dal.',
+        offers: [
+            [12, 0.328, 1.734],
+            [36, 0.292, 1.632]
+        ]
+    },
+    {
         supplier: 'Vattenfall',
         slug: 'vattenfall',
         url: keuze('vattenfall'),

@@ -1,10 +1,9 @@
+import type { MonthUsage } from '../calc/types';
 import { createChart } from '@adecore/charts';
 import { Card, Segmented } from '@adecore/ui';
 import { formatNumber } from '@adecore/ui/format';
 import { ChartColumn } from 'lucide-react';
 import { useState } from 'react';
-import type { MonthUsage } from '../data/household';
-import { YEAR } from '../state/scenario';
 
 type Metric = 'power' | 'gas';
 
@@ -15,7 +14,14 @@ const METRICS: readonly { id: Metric; label: string }[] = [
 
 const MonthChart = createChart<MonthUsage>();
 
-export function UsageChart() {
+interface UsageChartProps {
+    readonly year: readonly MonthUsage[];
+
+    /** Whether some of the months were measured, so only the rest is estimated. */
+    readonly measured: boolean;
+}
+
+export function UsageChart({ year, measured }: UsageChartProps) {
     const [metric, setMetric] = useState<Metric>('power');
     const unit = metric === 'power' ? 'kWh' : 'm³';
 
@@ -25,7 +31,7 @@ export function UsageChart() {
                 <Segmented label="Energiesoort" size="sm" options={METRICS} value={metric} onValueChange={setMetric} />
             </Card.Header>
             <Card.Body>
-                <MonthChart.Root key={metric} data={YEAR} x="month" label="Gebruik per maand" height={220} format={(value) => `${formatNumber(value)} ${unit}`}>
+                <MonthChart.Root key={metric} data={year} x="month" label="Gebruik per maand" height={220} format={(value) => `${formatNumber(value)} ${unit}`}>
                     <MonthChart.Grid />
                     <MonthChart.YAxis ticks={4} />
                     <MonthChart.XAxis />
@@ -41,7 +47,11 @@ export function UsageChart() {
                     <MonthChart.Legend />
                 </MonthChart.Root>
             </Card.Body>
-            <Card.Footer>Januari en delen van februari en december zijn geschat.</Card.Footer>
+            <Card.Footer>
+                {measured
+                    ? 'Maanden die je niet of niet helemaal hebt ingevuld, zijn aangevuld met een schatting.'
+                    : 'Je jaarverbruik, verdeeld over de maanden zoals bij een gemiddeld huishouden.'}
+            </Card.Footer>
         </Card.Root>
     );
 }

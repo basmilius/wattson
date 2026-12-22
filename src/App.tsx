@@ -104,6 +104,7 @@ export function App() {
     return (
         <div className="min-h-dvh bg-bg text-text">
             <header className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 pt-4">
+                <img src="/icon.svg" alt="" className="size-10 shrink-0" />
                 <div className="min-w-0 flex-1">
                     <h1 className="text-lg font-medium">Wattson</h1>
                     <p className="text-sm text-text-muted">

@@ -20,12 +20,13 @@ body {
 
 :root,
 [data-theme='light'] {
-    --accent: #0f766e;
-    --accent-rgb: 15 118 110;
+    --accent: #00a63e;
+    --accent-rgb: 0 166 62;
+    --accent-on-surface: #008236;
 }
 
 [data-theme='dark'] {
-    --accent: #12877c;
-    --accent-rgb: 18 135 124;
-    --accent-on-surface: #2dd4bf;
+    --accent: #00a63e;
+    --accent-rgb: 0 166 62;
+    --accent-on-surface: #05df72;
 }

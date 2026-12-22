@@ -6,6 +6,7 @@ import { GRID_COSTS, type Operator } from '../data/grid';
 import { readProfile, writeProfile } from '../state/household';
 import { useScenario } from '../state/scenario';
 import { ContractForm } from './ContractForm';
+import { HomeyCard } from './HomeyCard';
 import { MonthsCard } from './MonthsCard';
 import { SupplierLogo } from './SupplierLogo';
 
@@ -187,7 +188,7 @@ function ProfileCard() {
             <Card.Header title="Bewaren" icon={Save} />
             <Card.Body className="flex flex-col gap-3">
                 <p className="text-sm text-text-muted">
-                    Wattson onthoudt alles in deze browser en verstuurt niets. Met een bestand neem je je gegevens mee naar een ander apparaat.
+                    Wattson bewaart je gegevens alleen in deze browser. Met een bestand neem je je gegevens mee naar een ander apparaat.
                 </p>
                 <div className="flex flex-wrap gap-2">
                     <Button variant="secondary" onClick={download}>
@@ -216,6 +217,7 @@ export function HouseholdTab() {
     return (
         <CardGrid columns={1}>
             <ConnectionCard />
+            <HomeyCard />
             <MonthsCard key={JSON.stringify(household.months)} months={household.months} onSave={(months) => changeHousehold({ months })} />
             <CurrentCard />
             <OffersCard />

@@ -14,6 +14,8 @@ export default defineConfig({
         // The tunnel connects over IPv4, and `localhost` made Vite listen on IPv6 alone.
         host: '127.0.0.1',
         port: 4320,
-        strictPort: true
+        strictPort: true,
+        // The Worker runs only in production, where the secret of the Homey client lives.
+        proxy: { '/api': { target: 'https://wattson.bmnw.nl', changeOrigin: true } }
     }
 });

@@ -5,6 +5,7 @@ import '@fontsource-variable/geist';
 import i18next from 'i18next';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { resumeLogin } from './state/homey';
 import { startTheme } from './state/theme';
 import './styles.css';
 
@@ -29,6 +30,7 @@ if (root === null) {
 }
 
 startTheme();
+void resumeLogin();
 
 createRoot(root).render(
     <UIProvider i18n={i18n}>

@@ -11,8 +11,8 @@
     "deploy": "bun run check && bun run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
-    "format": "oxfmt --write \"src/**/*.{ts,tsx}\" vite.config.ts",
-    "format:check": "oxfmt --check \"src/**/*.{ts,tsx}\" vite.config.ts",
+    "format": "oxfmt --write \"{src,worker}/**/*.{ts,tsx}\" vite.config.ts",
+    "format:check": "oxfmt --check \"{src,worker}/**/*.{ts,tsx}\" vite.config.ts",
     "test": "bun test",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run test"
   },

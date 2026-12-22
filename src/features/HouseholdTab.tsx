@@ -214,13 +214,14 @@ function ProfileCard() {
 export function HouseholdTab() {
     const { household, changeHousehold } = useScenario();
 
+    // A loaded profile replaces what these cards hold, so a form that is still open has to close.
     return (
         <CardGrid columns={1}>
             <ConnectionCard />
             <HomeyCard />
-            <MonthsCard key={JSON.stringify(household.months)} months={household.months} onSave={(months) => changeHousehold({ months })} />
-            <CurrentCard />
-            <OffersCard />
+            <MonthsCard key={`months-${JSON.stringify(household.months)}`} months={household.months} onSave={(months) => changeHousehold({ months })} />
+            <CurrentCard key={`current-${JSON.stringify(household.current)}`} />
+            <OffersCard key={`offers-${JSON.stringify(household.offers)}`} />
             <ProfileCard />
         </CardGrid>
     );

@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+@import '@adecore/ui/theme.css';
+
+/* ADE CORE components carry their own classes, outside the folder Tailwind scans by itself. */
+@source "../node_modules/@adecore/ui/dist";
+@source "../node_modules/@adecore/charts/dist";
+
+:root {
+    --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* 15px is what the theme's type scale is drawn for. */
+html {
+    font-size: 15px;
+}
+
+body {
+    user-select: text;
+}
+
+:root,
+[data-theme='light'] {
+    --accent: #0f766e;
+    --accent-rgb: 15 118 110;
+}
+
+[data-theme='dark'] {
+    --accent: #12877c;
+    --accent-rgb: 18 135 124;
+    --accent-on-surface: #2dd4bf;
+}

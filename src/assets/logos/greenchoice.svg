@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="37" height="37" viewBox="0 0 37 37" fill="none"><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>RealFaviconGenerator</dc:creator><dc:source>https://realfavicongenerator.net</dc:source></rdf:Description></rdf:RDF></metadata><path d="M33.5371 0C35.3039 0 36.7471 1.44471 36.7471 3.21387V33.582C36.7468 35.351 35.3038 36.7949 33.5371 36.7949H3.20996C1.44328 36.7949 0.000253604 35.351 0 33.582V3.21387C0 1.44471 1.44313 0 3.20996 0H33.5371ZM6.12695 30.6758H30.6357V6.13477H6.12695V30.6758Z" fill="url(#paint0_linear_36896_604)"></path><defs>
+<linearGradient id="paint0_linear_36896_604" x1="18.6739" y1="59.3711" x2="59.9434" y2="18.1553" gradientUnits="userSpaceOnUse">
+<stop offset="0.06" stop-color="#00572D"></stop>
+<stop offset="0.1377" stop-color="#006134"></stop>
+<stop offset="0.3127" stop-color="#007541"></stop>
+<stop offset="0.4" stop-color="#007D46"></stop>
+<stop offset="0.5635" stop-color="#629D43"></stop>
+<stop offset="0.7082" stop-color="#92BD3D"></stop>
+<stop offset="0.78" stop-color="#A6CE39"></stop>
+</linearGradient>
+</defs><style>@media (prefers-color-scheme: light) { :root { filter: none; } }
+@media (prefers-color-scheme: dark) { :root { filter: none; } }
+</style></svg>
